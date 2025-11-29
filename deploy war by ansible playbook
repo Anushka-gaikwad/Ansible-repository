@@ -1,0 +1,48 @@
+---
+#target section
+  
+- name: install java, tomcat, and deploy war
+  hosts: host-1 
+  user: anushka
+  become: yes 
+  connection: ssh 
+  gather_facts: yes 
+    
+  vars: 
+    tomcat_home: /mnt/server/apache-tomcat-10.1.48 
+      
+#tasks section 
+      
+  tasks:
+   - name: mkdir
+     commands: mkdir -p /mnt/servers 
+       
+   - name: install java
+     yum: 
+       name: java-17-amazon-corretto.x86_64
+       state: present
+         
+  - name: download tomcat path 
+    file: 
+       path: /mnt/servers 
+       state: directory 
+         
+  - name: install tomcat zip
+    get_url: 
+       url: https://dlcdn.apache.org/tomcat/tomcat-10/v10.1.49/bin/apache-tomcat-10.1.49.zip 
+       dest: /mnt/seervers
+         
+  - name: extract tomcat zip
+    unarchive: src: "{{tomcat_home}}.zip"
+      dest: /mnt/servers
+      remote_src: yes
+        
+  - name: delpoy WAR file 
+    copy: 
+      src: LoginWebApp.war 
+      dest: "{{tomcat_home}}/webapps" 
+        
+  - name: start tomcat 
+    shell: "{{tomcat_home}}/bin/startup.sh"
+    args: 
+      chdir: "{{tomcat_home}}/bin"
